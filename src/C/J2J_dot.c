@@ -68,7 +68,8 @@ int J2Jdot_component_openmp(int nl, int nmax, int kmax, int mmax, int Nr, int Nt
     CKerr_EQL2J(EQL, J, M, astar, ancillary);
     J_dot_selfforce_openmp(nl, nmax, kmax, mmax, Nr, Nt, ancillary[2], ancillary[1], ancillary[0], mu_body, M, astar, J_dot_sf);
     *J_dot_r = J_dot_sf[0];
-    *J_dot_theta = J_dot_sf[1];
+    *J_dot_theta = (J_theta_ini == 0.) ? 0. : J_dot_sf[1];  /* equatorial orbit stays equatorial: Q_dot = 0 at Q = 0 */
+    // *J_dot_theta = J_dot_sf[1];
     *J_dot_phi = J_dot_sf[2];
     return(0);
 }
@@ -624,8 +625,11 @@ void rk4_J2Jdot_restart_openmp(double t_start, double *t, int i_start, int n, do
         a[0] = inspiral_scale * fabs(J_r_final[i-1]/J_dot_r);
         a[1] = inspiral_scale * fabs(J_theta_final[i-1]/J_dot_theta);
         a[2] = inspiral_scale * fabs(J_phi_final[i-1]/J_dot_phi);
-        dt = a[0]; //variable time step based on J/\dot{J}
-        for (j = 1; j < 3; j++){dt = dt < a[j] ? dt:a[j];}
+        // dt = a[0]; //variable time step based on J/\dot{J}
+        // for (j = 1; j < 3; j++){dt = dt < a[j] ? dt:a[j];}
+        /* variable time step based on J/\dot{J}; an action with a[j] = 0 or NaN (J_j = 0, e.g. J_theta of an equatorial orbit) is left out */
+        dt = -1.;
+        for (j = 0; j < 3; j++){if (a[j] > 0. && (dt < 0. || a[j] < dt)) dt = a[j];}
         //dt = dt * mu_body; //time step scaled with mass of orbiting body    
         k1r = dt * (J_dot_r);
         k1theta = dt * (J_dot_theta);
