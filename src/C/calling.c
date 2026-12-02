@@ -476,7 +476,7 @@ int main(int argc, char **argv){
 	// Delta_EQL_dot_tidal[1] = M_res[1] * J_dot_td[0] + M_res[4] * J_dot_td[1] + M_res[7] * J_dot_td[2];
 	// Delta_EQL_dot_tidal[2] = M_res[2] * J_dot_td[0] + M_res[5] * J_dot_td[1] + M_res[8] * J_dot_td[2];
 
-
+	printf("nl_res: %i N_res: %i \n", nl, N_res);
 	printf("SMBH M: %lg spin: %lg \n", mass, spin);
 	printf("Resonance modes (n,k,m): inner: (%i, %i, %i) outer: (%i, %i,% i) \n", n_res_inner, k_res_inner, m_res_inner, n_res_outer, k_res_outer, m_res_outer);
 	printf("Resonance (Jr, Jtheta, Jphi): inner: (%lg, %lg, %lg) outer: (%lg, %lg, %lg)\n", J_inner[0], J_inner[1], J_inner[2], J_outer[0], J_outer[1], J_outer[2]);
