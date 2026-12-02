@@ -156,29 +156,29 @@ The run this README is based on gave these results:
 
 | Step | Wall time | What you should see |
 |---|---|---|
-| 4 | 64 min (2 processes $\times$ 5 threads) | `J_evolve_inner_1.txt` has rows i = 0 to 9 and ends at t ≈ 1.477 × 10¹⁰. Row 1 has J = (2.32218885170849, 1.36070812892435, 3.34010024030387). `J_evolve_outer_1.txt` has rows 0 to 2 and ends at t ≈ 6.39 × 10¹⁰. |
+| 4 | 64 min (2 processes $\times$ 5 threads) | `J_evolve_inner_1.txt` has rows i = 0 to 9 and ends at $t \approx 1.477 \times 10^{10}$. Row 1 has $J = (2.32218885170849, 1.36070812892435, 3.34010024030387)$. `J_evolve_outer_1.txt` has rows 0 to 2 and ends at $t \approx 6.39 \times 10^{10}$. |
 | 5 | 33 min (1 core) | 211 resonances in `potential_resonances_1.txt` before trimming |
-| 6 | 3 min (5 processes of 1 thread; 46 s of CPU per resonance on average, 20 s to 102 s). The earlier routine `Delta_J_tidal2` took 28 min on the same ten resonances in October 2026. | 10 rows of 34 columns in `Output_Delta_J_1/tot_Delta_J_1.txt` |
+| 6 | 3 min (5 processes of 1 thread; 46 s of CPU per resonance on average, 20 s to 102 s). The earlier (serial) routine `Delta_J_tidal2` took 28 min on the same ten resonances in October 2026. | 10 rows of 34 columns in `Output_Delta_J_1/tot_Delta_J_1.txt` |
 | 7 | 30 min (5 processes) | 10 rows of 16 columns in `Output_Delta_Phi_1/tot_Delta_Phi_1.txt` |
 
-Your ΔJ and ΔΦ values will differ from these, because step 6 draws a random resonant angle for each resonance. The checks in [Checks after a run](#checks-after-a-run) should pass every time.
+Your $\Delta J$ and $\Delta \Phi$ values will differ from these, because step 6 draws a random resonant angle for each resonance. The checks in [Checks after a run](#checks-after-a-run) should pass every time.
 
 ## Units and conventions
 
 ### Units of each quantity
 
-The code uses geometric units, G = c = 1, with lengths and times in units of the SMBH mass M. `pars.txt` sets `M 1.0`; keep it at 1. The spin is `astar` = a/M. The two bodies enter only through their mass ratios, `mu_inner` = μ_in/M and `mu_outer` = μ_out/M.
+The code uses geometric units, $G = c = 1$, with lengths and times in units of the SMBH mass $M$. `pars.txt` sets `M 1.0`, keep it at 1. The spin is `astar` = a/M. The two bodies enter only through their mass ratios, `mu_inner` = $\mu_{in}/M$ and `mu_outer` = $\mu_{out}/M$.
 
 | Quantity | Names in the code and files | Units |
 |---|---|---|
-| Black hole mass | `M` | the unit of mass, of length (GM/c²) and of time (GM/c³) |
-| Spin | `astar` | dimensionless, a/M |
-| Mass ratios | `mu_inner`, `mu_outer` | dimensionless, μ/M |
-| Actions | `J_r`, `J_theta`, `J_phi` | per unit mass of the body (J/μ); units of M |
-| Energy | `E` (`EQL[0]`) | per unit body mass; dimensionless; E < 1 for bound orbits |
-| Carter constant | `Q` (`EQL[1]`) | per unit body mass squared; units of M² |
-| Axial angular momentum | `L` (`EQL[2]`) | per unit body mass; units of M; equal to J_φ |
-| Radii | `ra`, `rp`, `sm_axis_*` | M (Boyer–Lindquist radius) |
+| Black hole mass | `M` | the unit of mass, of length ($GM/c^{2}$) and of time ($GM/c^3$) |
+| Spin | `astar` | dimensionless, $a/M$ |
+| Mass ratios | `mu_inner`, `mu_outer` | dimensionless, $\mu/M$ |
+| Actions | `J_r`, `J_theta`, `J_phi` | per unit mass of the body ($J/\mu$); units of $M$ |
+| Energy | `E` (`EQL[0]`) | per unit body mass; dimensionless; $E < 1$ for bound orbits |
+| Carter constant | `Q` (`EQL[1]`) | per unit body mass squared; units of $M^2$ |
+| Axial angular momentum | `L` (`EQL[2]`) | per unit body mass, units of $M$, identical to $J_{\phi}$ |
+| Radii | `ra`, `rp`, `sm_axis_*` | M (Boyer–Lindquist radii) |
 | Inclination | `I` | radians |
 | Frequencies | `Omega_r`, `Omega_theta`, `Omega_phi` | 1/M, with respect to Boyer–Lindquist coordinate time |
 | **Times | `t`, `dt`, `t0`, `t_res`, `t_scale` | M (Boyer–Lindquist coordinate time) |
@@ -187,20 +187,20 @@ The code uses geometric units, G = c = 1, with lengths and times in units of the
 | **Jumps in the actions | `Delta_J_r`, `Delta_J_theta`, `Delta_J_phi` and the `Delta_J_*_outer` columns | like the actions: per unit mass of the inner body, and per unit mass of the outer body for the `_outer` columns |
 | **Phase shifts | `Delta_Phi_*` | radians |
 
-- Note: **() These depend on the mass ratios; see [Mass ratios and time](#mass-ratios-and-time). Files written before November 2026 hold them in other units; see [Files from earlier versions](#files-from-earlier-versions).
+- Note: **() These used depend on the mass ratios (see [Mass ratios and time](#mass-ratios-and-time)). Files written before November 2026 hold them in other units (see [Files from earlier versions](#files-from-earlier-versions)).
 
-In the Newtonian limit, J_r + J_θ + |J_φ| = √(Ma), where a is the semi-major axis. `action_angle_generator.py` uses this relation to set the orbit sizes.
+In the Newtonian limit, $J_r + J_{\theta} + |J_{\phi}| = \sqrt{Ma}$, where a is the semi-major axis. `action_angle_generator.py` uses this relation to set the orbit sizes (The absolute on the $J_{\phi} is to ensure this condition for retrograde orbits as well).
 
 ### Mass ratios and time
 
-Every time in the code is Boyer–Lindquist coordinate time in units of M. The two mass ratios set how fast things happen:
+Every time in the code is Boyer–Lindquist coordinate time in units of M. Here is a list of quantities in our pipeline and their scaling to their respective mass ratios:
 
-- **Inspiral (step 4).** The self-force changes a body's actions, per unit body mass, at a rate proportional to that body's mass ratio: dJ/dt = μ_body × (the rate for a unit mass ratio). `J_dot_selfforce_openmp` takes `mu_body` and returns this product. So a body ten times lighter goes through the same sequence of J values ten times more slowly.
-- **Γ (step 5).** resfinder differentiates the two resonant frequencies along those J(t) tracks, so ω̇_in is proportional to μ_in and ω̇_out to μ_out.
-- **ΔJ (step 6)** is proportional to μ_out / √|Γ|.
-- **ΔΦ (step 7)** is proportional to t_scale × ΔJ, and t_scale is proportional to 1/μ_in.
+- **Inspiral (step 4).** The self-force changes a body's actions, per unit body mass, at a rate proportional to that body's mass ratio: $dJ/dt = \mu_{\mathrm body} \times$ (the rate for a unit mass ratio). `J_dot_selfforce_openmp` takes `mu_body` and returns this product. So a body ten times lighter goes through the same sequence of J values ten times more slowly.
+- **$\Gamma$ (step 5).** resfinder differentiates the two resonant frequencies along those J(t) tracks, so $\dot{\omega}_{\mathrm in}$ is proportional to $\mu_{\mathrm in}$ and $\dot{\omega}_{\mathrm out}$ to $\mu_{\mathrm out}$.
+- **$\Delta J$ (step 6)** is proportional to $\mu_{\mathrm out} / \sqrt{|\Gamma|}$.
+- **$\Delta \Phi$ (step 7)** is proportional to $t_{\mathrm scale} \times \Delta J$, and $t_{\mathrm scale}$ is defined as $J_i / \dot{J}_i|_{\mathrm inner} \propto 1/\mu_{\mathrm inner}$ (for computing the $\Delta \Phi$ of the inner body).
 
-When both mass ratios equal μ, the time to cover a given stretch of the inspiral scales as 1/μ, Γ as μ, ΔJ as √μ and ΔΦ as 1/√μ.
+When both mass ratios equal $\mu$, the time to cover a given stretch of the inspiral scales as $1/\mu$ and the following quantities follow as: $\Gamma \propto \mu \rightarrow \Delta J \propto \sqrt{\mu \rightarrow \Delta \Phi \propto 1/\mu}$.
 
 The debug tools `J2J_DOT_SF`, `J2J_DOT_SF_OMP` and `GAMMA_EQ17` take the mass ratios as inputs, so they print J̇ and Γ in the same units as the pipeline.
 
@@ -208,27 +208,27 @@ The debug tools `J2J_DOT_SF`, `J2J_DOT_SF_OMP` and `GAMMA_EQ17` take the mass ra
 
 ### Files from earlier versions
 
-Before November 2026, steps 4 and 7 computed the self-force J̇ for a unit mass ratio. The time in those versions was therefore a "code time" τ = μ_body · t, and Γ, ΔJ and ΔΦ inherited it. Files written by those versions convert to the present units as follows, provided `mu_inner` = `mu_outer` = μ:
+Before November 2026, steps 4 and 7 computed the self-force $\dot{J}$ for a unit mass ratio. The time in those versions was therefore a "code time" $\tau = \mu_{\mathrm body} t$, and $\Gamma$, $\Delta J$ and $\Delta \Phi$ inherited it (see scaling above). Files written by those versions convert to the present units as follows, provided `mu_inner` = `mu_outer` = μ:
 
 | Quantity | Where it appears | Conversion |
 |---|---|---|
-| t − t0 and dt | J-evolution files; `precomputed_omegas` column 1; `potential_resonances` columns 2 and 31 | divide by μ |
-| ω̇ and Γ | `potential_resonances` columns 3, 4 and 7; ΔJ column 8 | multiply by μ |
-| ΔJ and ΔJ/J | ΔJ columns 21 to 26 | divide by √μ |
-| t_scale | ΔΦ column 11 | divide by μ |
-| ΔΦ | ΔΦ columns 12 to 15 | divide by μ^(3/2) |
+| t − t0 and dt | J-evolution files; `precomputed_omegas` column 1; `potential_resonances` columns 2 and 31 | divide by $\mu$ |
+| $\dot{\omega}$ and $\Gamma$ | `potential_resonances` columns 3, 4 and 7; $\Delta J$ column 8 | multiply by $\mu$ |
+| $\Delta J$ and $\Delta J / J$ | $\Delta J$ columns 21 to 26 | divide by $1 / \mu$ |
+| $t_{\mathrm scale}$ | $\Delta \Phi$ column 11 | divide by $\mu$ |
+| $\Delta \Phi$ | $\Delta \Phi$ columns 12 to 15 | divide by $\mu^(3/2)$ |
 
-Actions, frequencies, (E, Q, L) and radii are the same in both. With unequal mass ratios, those versions put the two bodies on different time axes in step 5, so their resonance lists can't be converted: rerun from step 4.
+Actions, frequencies, $(E, Q, L)$ and radii are the same in both. With unequal mass ratios, those versions put the two bodies on different time axes in step 5, so their resonance lists can't be converted: rerun from step 4.
 
 ### Converting to physical units
 
-GM☉/c³ = 4.925491 × 10⁻⁶ s and GM☉/c² = 1.476625 km. For a black hole of mass M:
+$GM_{\odot}/c^3 = 4.925491 \times 10^{-6} s$ and $GM_{\odot}/c^2 = 1.476625 km$. For a black hole of mass M:
 
-- **time:** t[s] = t[M] × 4.925491 × 10⁻⁶ s × (M/M☉);
-- **length:** r[km] = r[M] × 1.476625 × (M/M☉);
-- **frequency:** f[Hz] = Ω[1/M] / (2π × 4.925491 × 10⁻⁶ s × (M/M☉)).
+- **time:** $t[s] = t[M] \times 4.925491 \times 10^{-6} \times (M/M☉) s$
+- **length:** $r[km] = r[M] \times 1.476625 \times (M/M☉) km$
+- **frequency:** $f[Hz] = Ω[1/M] / (2\pi \times 4.925491 \times 10^{-6} \times (M/M☉) s)$.
 
-For example, the quick-start inner orbit starts with Ω_φ = 3.667 × 10⁻³ /M. For M = 10⁶ M☉, that is f_φ = 1.19 × 10⁻⁴ Hz, which puts its m = 2 harmonic at 2.37 × 10⁻⁴ Hz, in the LISA band. Its J evolution ends at t = 1.477 × 10¹⁰ M, which is 7.28 × 10¹⁰ s, or about 2,300 years.
+For example, the quick-start inner orbit starts with $\Omega_{\phi} = 3.667 \times 10^{-3} /M$. For $M = 10^6 M_{\odot}$, that is $f_{\phi} = 1.19 \times 10^{-4} Hz$, which puts its $m = 2$ harmonic at $2.37 \times 10^{-4} Hz$, in the LISA band. Its J evolution ends at$ t = 1.477 \times 10^{10} M$, which is $7.28 \times 10^{10} s$, or about 2,300 years.
 
 ### Orbit parameterizations
 
@@ -236,33 +236,33 @@ The code moves between three descriptions of a bound Kerr geodesic:
 
 | Description | Array layout | Converted by |
 |---|---|---|
-| Actions J = (J_r, J_θ, J_φ) | `J[0] = J_r`, `J[1] = J_θ`, `J[2] = J_φ` | `CKerr_J2EQL` (J to EQL) and `CKerr_EQL2J` (EQL to J), in `kerrtraj.c` |
-| Constants of motion (E, Q, L) | `EQL[0] = E`, `EQL[1] = Q`, `EQL[2] = L` | as above |
-| Orbit shape (r_a, r_p, I) | `ancillary[0] = I`, `ancillary[1] = r_p`, `ancillary[2] = r_a`, as filled in by `CKerr_EQL2J` | `ra_rp_I2EQL`, in `resonance_find.c` |
+| Actions J = $(J_r, J_{\theta}, J_{\phi})$ | `J[0] = J_r`, `J[1] = J_θ`, `J[2] = J_φ` | `CKerr_J2EQL` (J to EQL) and `CKerr_EQL2J` (EQL to J), in `kerrtraj.c` |
+| Constants of motion $(E, Q, L)$ | `EQL[0] = E`, `EQL[1] = Q`, `EQL[2] = L` | as above |
+| Orbit shape $(r_a, r_p, I)$ | `ancillary[0] = I`, `ancillary[1] = r_p`, `ancillary[2] = r_a`, as filled in by `CKerr_EQL2J` | `ra_rp_I2EQL`, in `resonance_find.c` |
 
-The frequencies come from `CKerr_Minverse(J)`, which returns the 3×3 matrix M⁻¹ as 9 numbers in row order, followed by `CKerr_Minv2Omega`.
+The frequencies come from `CKerr_Minverse(J)`, which returns the $3 \times 3$ matrix $M^{-1}$ as 9 numbers in row order, followed by `CKerr_Minv2Omega`.
 
-- **Inclination:** I = π/2 − θ_min, where θ_min is the smallest polar angle the orbit reaches. For retrograde orbits (L < 0), I is replaced by π − I (line 203 of `kerrtraj.c`). So I = 0 is prograde equatorial, I = π/2 is polar, and I = π is retrograde equatorial.
-- **Eccentricity:** e = (r_a − r_p)/(r_a + r_p).
+- **Inclination:** $I = \pi/2 − \theta_{\mathrm min}$, where $\theta_{\mathrm min}$ is the smallest polar angle the orbit reaches. For retrograde orbits ($L < 0$), $I$ is replaced by $\pi − I$ (line 203 of `kerrtraj.c`). So $I = 0$ is prograde equatorial, $I = \pi/2$ is polar, and $I = \pi$ is retrograde equatorial.
+- **Eccentricity:** $e = (r_a − r_p)/(r_a + r_p)$.
 - **Inner and outer:** the newer prompts in `calling.c` say "First body" and "Second body" for `RESFIND_APO_GENERIC` (since its function is to find the apocenter of one orbit given the full data (apocenter, pericenter, and inclination) of the other orbit), but variable and file names still say inner and outer.
 
 ### Mode vectors and resonances
 
-A harmonic of an orbit is labelled by integers (n, k, m) for the (r, θ, φ) motion, and its frequency is ω = nΩ_r + kΩ_θ + mΩ_φ. A resonance pairs an inner harmonic (n_in, k_in, m) with an outer harmonic (n_out, k_out, m). The two harmonics share m (the selection rule m_inner = m_outer), so the files store a single m.
+A harmonic of an orbit is labelled by integers $(n, k, m)$ for the $(r, \theta, \phi)$ motion, and its frequency is $\omega = n \Omega_r + k \Omega_{\theta} + m \Omega_{\phi}$. A resonance pairs an inner harmonic $(n_{\mathrm inner}, k_{\mathrm inner}, m)$ with an outer harmonic $(n_{\mathrm outer}, k_{\mathrm outer}, m)$. The two harmonics share m (the selection rule $m_{\mathrm inner} = m_{\mathrm outer}$), so the files store a single $m$.
 
 `resfinder_parallel_restart.py` searches as follows:
 
-- n_in, k_in, n_out and k_out each run over `range(N_min_Fourier, N_max_Fourier)`. That is Python's range, so the upper value is excluded: with −5 and 5, each runs from −5 to 4.
-- For each combination, it computes the m that would satisfy the resonance condition at each time, m(t) = (n_out Ω_r,out + k_out Ω_θ,out − n_in Ω_r,in − k_in Ω_θ,in) / (Ω_φ,in − Ω_φ,out). It records a resonance wherever m(t) crosses an integer, provided that |m| ≤ N_max_Fourier.
-- It keeps only combinations with k_in − k_out even.
-- It keeps a combination only if gcd(n_in, n_out, k_in, k_out, m) is 1, or if it is 2 and (k_in − k_out)/2 is odd.
-- Of each pair of mode vectors (N, −N), it keeps one, chosen by a lexicographic sign test on (m, n_in, n_out, k_in, k_out).
+- $n_{\mathrm inner}, k_{\mathrm inner}, n_{\mathrm outer}, k_{\mathrm outer}$ each run over `range(N_min_Fourier, N_max_Fourier)`. That is Python's range, so the upper value is excluded: with −5 and 5, each runs from −5 to 4.
+- For each combination, it computes the m that would satisfy the resonance condition at each time, $m(t) = (n_{\mathrm outer} \Omega_{r,{\mathrm outer}} + k_{\mathrm outer} \Omega_{\theta,{\mathrm outer}} − n_{\mathrm inner} \Omega_{r,{\mathrm inner}} − k_{\mathrm inner} \Omega_{\theta,{\mathrm inner}}) / (\Omega_{\phi,{\mathrm inner}} − \Omega_{\phi,{\mathrm outer}})$. It records a resonance wherever $m(t)$ crosses an integer, provided that |m| ≤ N_max_Fourier.
+- It keeps only combinations with $k_{\mathrm inner} − k_{\mathrm outer}$ even.
+- It keeps a combination only if $gcd(n_{\mathrm inner}, n_{\mathrm outer}, k_{\mathrm inner}, k_{\mathrm outer}, m)$ is 1, or if it is 2 and $(k_{\mathrm inner} − k_{\mathrm outer}) / 2$ is odd.
+- Of each pair of mode vectors $(N, −N)$, it keeps one, chosen by a lexicographic sign test on $(m, n_{\mathrm inner}, n_{\mathrm outer}, k_{\mathrm inner}, k_{\mathrm outer})$.
 
 ### System labels
 
 Two different things are called a "system label":
 
-- The **integer label** is column 0 of `action_angle_pairs.txt` (1, 2, …). It is the `{label}` in every output file name, such as `J_evolve_inner_{label}.txt`, `potential_resonances_{label}.txt` and `Output_Delta_J_{label}/`. It is also the command-line argument of steps 5 to 7.
+- The **integer label** is column 0 of `action_angle_pairs.txt` $(1, 2, ...)$. It is the `{label}` in every output file name, such as `J_evolve_inner_{label}.txt`, `potential_resonances_{label}.txt` and `Output_Delta_J_{label}/`. It is also the command-line argument of steps 5 to 7.
 - The **string** `system_label` in `pars.txt` (for example `"50_200-0.9"`) is a run name. Only the old `Delta_Phi_single.py` reads it.
 
 ## Configuration: pars.txt
@@ -276,18 +276,18 @@ Two different things are called a "system label":
 | Parameter | Quick start | Meaning | Used in |
 |---|---|---|---|
 | `M` | `1.0` | SMBH mass; the unit of mass, length and time. Keep it at 1. | every step |
-| `astar` | `0.9` | SMBH spin a/M | every step |
-| `mu_inner` | `0.00001` | inner body's mass ratio μ_in/M | step 4, where it sets the rate of the inner body's inspiral ([Mass ratios and time](#mass-ratios-and-time)); step 5 (column 5); step 7 (t_scale) |
-| `mu_outer` | `0.00001` | outer body's mass ratio μ_out/M | step 4, where it sets the rate of the outer body's inspiral; step 5 (column 6); step 6, where ΔJ scales with it |
+| `astar` | `0.9` | SMBH spin $a/M$ | every step |
+| `mu_inner` | `0.00001` | inner body's mass ratio $\mu_{\mathrm in}/M$ | step 4, where it sets the rate of the inner body's inspiral ([Mass ratios and time](#mass-ratios-and-time)); step 5 (column 5); step 7 (t_scale) |
+| `mu_outer` | `0.00001` | outer body's mass ratio $\mu_{\mathrm out}/M$| step 4, where it sets the rate of the outer body's inspiral; step 5 (column 6); step 6, where ΔJ scales with it |
 | `i_start_inner`, `i_start_outer` | `1`, `1` | index of the first RK4 step in a fresh run. Keep it at 1; restarts set their own. | step 4 |
 | `n_time_inner`, `n_time_outer` | `10`, `3` | rows in each J-evolution file: row 0 (the initial J) plus n_time − 1 RK4 steps, unless the orbit plunges first | step 4 |
-| `sm_axis_inner`, `sm_axis_outer` | `50`, `200` | orbit sizes in M for the random initial actions: the generator draws J with J_r + J_θ + J_φ = √(sm_axis). The Kerr orbit's (r_a + r_p)/2 comes out smaller: 44.5 instead of 50 for the quick-start inner orbit. | step 3 |
+| `sm_axis_inner`, `sm_axis_outer` | `50`, `200` | orbit sizes in $M$ for the random initial actions: the generator draws $J$ with $J_r + J_{\theta} + J_{\phi} = \sqrt{sm_axis}$. The Kerr orbit's $(r_a + r_p)/2$ comes out smaller: 44.5 instead of 50 for the quick-start inner orbit. | step 3 |
 | `N_sys` | `1` | number of systems (inner–outer pairs) to generate | step 3 |
-| `N_res` | `5` | ΔJ sums the harmonics j·(n, k, m) of each resonance for j = −N_res to N_res | step 6; the tidal J̇ debug tools |
-| `nl_res` | `12` | number of ℓ values summed for each harmonic in ΔJ, counted from the ℓ that `nl_res_extend` selects | step 6; the tidal J̇ debug tools, where the count always starts at max(2, j\|m\|) |
-| `nl_res_extend` | `0` | where the `nl_res` values of ℓ of harmonic j start. `0`: at max(2, j\|m\|), as in the earlier routine. `1`: at the first ℓ the harmonic couples to, max(2, j\|m\|, j\|m + k_in\|, j\|m + k_out\|). The ℓ below that one, down to max(2, j\|m\|), are summed as well, so `1` only ever adds terms ([Tidal sum](#tidal-sum-step-6-and-the-debug-tools)) | step 6 |
+| `N_res` | `5` | $\Delta J$ sums the harmonics $j(n, k, m)$ of each resonance for $j = [−N_res, N_res]$ | step 6; the tidal $\dot{J}_{i}$ debug tools |
+| `nl_res` | `12` | number of $\ell$ values summed for each harmonic in $\Delta J$, counted from the $\ell$ that `nl_res_extend` selects | step 6; the tidal $\dot{J}_i$ debug tools, where the count always starts at $max(2, j|m|)$ |
+| `nl_res_extend` | `0` | where the `nl_res` values of $\ell$ of harmonic j start. `0`: at $max(2, j|m|)$, as in the earlier routine. `1`: at the first $\ell$ the harmonic couples to, $max(2, j|m|, j|m + k_{\mathrm inner}|, j|m + k_{\mathrm outer}|)$. The $\ell$ below that one, down to $max(2, j|m|)$, are summed as well, so `1` only ever adds terms ([Tidal sum](#tidal-sum-step-6-and-the-debug-tools)) | step 6 |
 | `Nr_res`, `Nt_res` | `42`, `42` | radial and polar sizes of the grid of points along each orbit on which the tidal amplitudes are computed | step 6 |
-| `Gamma_source` | `0` | where step 6 takes Γ from. `0`: `gamma` of `potential_resonances` (step 5). `1`: Eq. (17) of arXiv:2207.07733, computed at each resonance from the self-force of both bodies with `nl_self`, `nmax`, `kmax`, `mmax` on the `Nr_self` × `Nt_self` grid | step 6 |
+| `Gamma_source` | `0` | where step 6 takes $\Gamma$ from. `0`: `gamma` of `potential_resonances` (step 5). `1`: Eq. (17) of arXiv:2207.07733, computed at each resonance from the self-force of both bodies with `nl_self`, `nmax`, `kmax`, `mmax` on the `Nr_self` $\times$ `Nt_self` grid | step 6 |
 | `N_min_Fourier`, `N_max_Fourier` | `-5`, `5` | resfinder searches N_min_Fourier ≤ n_in, k_in, n_out, k_out < N_max_Fourier, with \|m\| ≤ N_max_Fourier | step 5 |
 | `t0` | `1.0` | initial time of the J evolution, in units of M | step 4 |
 | `nl_self` | `2` | number of ℓ modes for each (n, k, m) in the self-force J̇ | steps 4 and 7 |
@@ -396,7 +396,8 @@ Each mode integral samples the orbit at `Nr_self` × `Nt_self` points in the rad
 
 Step 7 uses the same J̇, with the same `pars.txt` values, for t_scale.
 
-### Spin and the separatrix
+<!-- ### Spin and the separatrix
+TODO: will come back after checking
 
 The settings above were measured for a* = 0.9 and pericenters of 5 M or more. To see what the spin changes, the equatorial e = 0.5 orbit was repeated for a* = 0.1, 0.5 and 0.9, with pericenters down to 0.1 M outside the separatrix.
 
@@ -433,7 +434,7 @@ A "≥" marks a value limited by the largest ℓ in that test.
 - **A low spin moves the separatrix out.** A pericenter of 4.5 M to 5 M is about 3 M outside the separatrix for a* = 0.9, but only 0.1 M to 0.6 M outside it for a* = 0.1. So the tables in the earlier sections apply as they stand for a* = 0.9. For lower spins, work out r_p − r_p,sep first. If it is under about 2 M, raise `nmax` by a factor of 1.3 to 2, more the closer the pericenter is, and take `mmax` from this table.
 - **`nl_self` = 2 stays enough** for an equatorial orbit in all of these cases.
 
-These tests used prograde equatorial orbits with e = 0.5. Retrograde orbits weren't tested, and step 3 only draws prograde ones.
+These tests used prograde equatorial orbits with e = 0.5. Retrograde orbits weren't tested, and step 3 only draws prograde ones. -->
 
 ### Self-force J̇: cost
 
@@ -721,7 +722,7 @@ $$
 - **Restarts and parallelism:** as in step 6. In the quick start, each resonance took about 15 minutes, mostly in the self-force J̇ for t_scale.
 - **Don't use `Delta_Phi_single.py`.** It is an older driver that doesn't run as is; see [Known issues and gotchas](#known-issues-and-gotchas).
 
-## Resonance-aware evolution
+## Resonance-aware evolution (EXPERIMENTAL)
 
 `src/python/J_evolve_resonant.py` does the work of steps 4 to 7 in one run, for one system. It evolves the actions **and the angles** of both bodies together, stops at each resonance crossing, reads the resonant angle from the angles, gives both bodies their jump ΔJ there, and continues from the jumped state. So each jump acts on the rest of the evolution, and its effect on the phases is in the integrated angles; no resonance list, ΔJ file or t_scale estimate is involved. The driver is new (November 2026) and has been tested on one system ([checks below](#checks-of-the-resonance-aware-evolution)).
 
